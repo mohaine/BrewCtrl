@@ -82,44 +82,35 @@ export default class ControlPoint extends Component {
       })
     }
 
-    return (<div>
-      {this.state.editTargetTemp && (<QuickPickTemp close={() => { this.setState({ editTargetTemp: false }) }} apply={(value) => { this.updateTargetTemp(value) }} value={targetTemp} />)}
-      {this.state.editMaxDuty && (<QuickPickPercent close={() => { this.setState({ editMaxDuty: false }) }} apply={(value) => { this.updateMaxDuty(value) }} value={maxDuty} />)}
-      {this.state.editDuty && (<QuickPickPercent close={() => { this.setState({ editDuty: false }) }} apply={(value) => { this.updateDuty(value) }} value={duty} />)}
+    let name = whatToControl.name
 
-      <li className="list-group-item">
-        <strong>{whatToControl.name}</strong>
+    return (<li className="rule">
+      {this.state.editTargetTemp && (<QuickPickTemp title={name + " target"} close={() => { this.setState({ editTargetTemp: false }) }} apply={(value) => { this.updateTargetTemp(value) }} value={targetTemp} />)}
+      {this.state.editMaxDuty && (<QuickPickPercent title={name + " max power"} close={() => { this.setState({ editMaxDuty: false }) }} apply={(value) => { this.updateMaxDuty(value) }} value={maxDuty} />)}
+      {this.state.editDuty && (<QuickPickPercent title={name + " power"} close={() => { this.setState({ editDuty: false }) }} apply={(value) => { this.updateDuty(value) }} value={duty} />)}
 
-        {automaticControl && (<span> keeps </span>)}
-        {!automaticControl && (<span> is </span>)}
-        <span> </span>
-        <select onChange={(e) => this.updateControl(e.target.value)} value={targetSensorAddress}>
-          <option value=""> Manual</option>
+      <span className="rule__name">{name}</span>
+      <label className="rule__pair">
+        {automaticControl ? "keeps" : "is"}
+        <select className="select" onChange={(e) => this.updateControl(e.target.value)} value={targetSensorAddress}>
+          <option value="">Manual</option>
           {sensors.map(s => (<option key={s.address} value={s.address}>{s.name}</option>))}
         </select>
+      </label>
 
-        {automaticControl && (<span>
-          <span></span><span> at <span className="clickable" onClick={() => this.setState({ editTargetTemp: true })}> {formatTempWhole(targetTemp)} </span></span> <span></span>
-          {hasDuty && (<span>
-            <span></span><span> Max Power: <span className="clickable" onClick={() => this.setState({ editMaxDuty: true })}> {maxDuty} </span> %</span> <span></span>
-          </span>)}
-        </span>)}
+      {automaticControl && (<span className="rule__pair">at
+        <button type="button" className="value-btn" onClick={() => this.setState({ editTargetTemp: true })}>{formatTempWhole(targetTemp)}</button>
+      </span>)}
+      {automaticControl && hasDuty && (<span className="rule__pair">with max power
+        <button type="button" className="value-btn" onClick={() => this.setState({ editMaxDuty: true })}>{maxDuty}%</button>
+      </span>)}
 
-        {!automaticControl && (<span>
-
-          {hasDuty && (<span>
-            <span></span><span> at <span className="clickable" onClick={() => this.setState({ editDuty: true })}> {duty} </span> %</span> <span></span>
-          </span>)}
-          {!hasDuty && (<span> is
-            <span></span><span> {duty > 0 && (<span className="clickable" onClick={() => this.updateDuty(0)}>On</span>)} </span>
-            <span></span><span> {duty === 0 && (<span className="clickable" onClick={() => this.updateDuty(100)}>Off</span>)} </span>
-          </span>)}
-
-        </span>)}
-
-
-
-      </li>
-    </div>)
+      {!automaticControl && hasDuty && (<span className="rule__pair">at
+        <button type="button" className="value-btn" onClick={() => this.setState({ editDuty: true })}>{duty}%</button>
+      </span>)}
+      {!automaticControl && !hasDuty && (<span className="rule__pair">and
+        <button type="button" className="value-btn" aria-pressed={duty > 0} onClick={() => this.updateDuty(duty > 0 ? 0 : 100)}>{duty > 0 ? "On" : "Off"}</button>
+      </span>)}
+    </li>)
   }
 }

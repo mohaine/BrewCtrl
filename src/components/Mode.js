@@ -1,6 +1,11 @@
 import React, { Component } from 'react'
 
-
+const MODES = [
+  { mode: "ON", text: "On" },
+  { mode: "HOLD", text: "Hold" },
+  { mode: "HEAT_OFF", text: "Heat off" },
+  { mode: "OFF", text: "Off" },
+]
 
 export default class Mode extends Component {
   componentDidMount() {
@@ -13,19 +18,15 @@ export default class Mode extends Component {
   render() {
     let { brewery, changeMode } = this.props
 
-    let mode = brewery ? brewery.mode : undefined;
-
-    function button(text, current, mode) {
-      let selected = current === mode;
-      return (<button id="modeOn" style={{ marginRight: "3px" }} className={"btn btn-lg " + (selected ? "down" : "btn-default")} onClick={() => { if (!selected) changeMode(mode) }} >{text}</button>)
-    }
+    let current = brewery ? brewery.mode : undefined;
 
     return (
-      <div className="mode">
-        {(button("On", mode, "ON"))}
-        {(button("Hold", mode, "HOLD"))}
-        {(button("Heat Off", mode, "HEAT_OFF"))}
-        {(button("Off", mode, "OFF"))}
+      <div className="mode" role="group" aria-label="Controller mode">
+        {MODES.map(({ mode, text }) => {
+          let selected = current === mode;
+          return (<button key={mode} type="button" className="mode__btn" data-mode={mode} aria-pressed={selected}
+            onClick={() => { if (!selected) changeMode(mode) }}>{text}</button>)
+        })}
       </div>
     )
   }

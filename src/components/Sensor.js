@@ -67,30 +67,30 @@ export default class Sensor extends Component {
 
     let tankNames = Array.from(new Set(configuration.brewLayout.tanks.map(tank => tank.name)));
 
-    return (<div >
-      <div className="card">
-        <div className="card-body">
-          <h5 className="card-title">
-            <ContentEditable onChange={(e) => this.updateName(e.target.value)} html={sensor.name} placeholder="click to enter a name" />
-            <strong className="hoverable" onClick={() => this.remove()} style={{ float: "right", padding: "0px 4px 0px 4px", marginLeft: "20px" }}> &#215; </strong>
-          </h5>
-          <div>
-            Sensor location is <select onChange={(e) => this.updateLocation(e.target.value)} value={sensor.location}>
-              <option value=""></option>
+    return (
+      <div className="row">
+        <div className="row__head">
+          <ContentEditable label="Sensor name" onChange={(e) => this.updateName(e.target.value)} html={sensor.name} placeholder="Name this sensor" />
+          <span className="muted">{sensor.address}</span>
+        </div>
+        <div className="row__fields">
+          <label className="field">
+            Location
+            <select className="select" onChange={(e) => this.updateLocation(e.target.value)} value={sensor.location || ""}>
+              <option value="">Not placed</option>
               {tankNames.map(tank => (<option key={tank} value={tank} >{tank}</option>))}
             </select>
-
-            <span> with correction: </span><input type="number" min="-100" max="100" step="0.1" value={round(scaleC2F(correctionC), 1)} onChange={(e) => this.updateCorrection(e.target.value)} style={{ width: "4em" }} />
-
-            <span>
-              <span> and is </span>
-              {sensor.reading && (<span> reading {formatTemp(sensor.temperatureC)} with correction</span>)}
-              {!sensor.reading && (<span> not currently reading</span>)}
-            </span>
+          </label>
+          <label className="field">
+            Correction, degrees
+            <input className="input input--number" type="number" min="-100" max="100" step="0.1" value={round(scaleC2F(correctionC || 0), 1)} onChange={(e) => this.updateCorrection(e.target.value)} />
+          </label>
+          <div className="row__status">
+            {sensor.reading && (<span>Reads <strong>{formatTemp(sensor.temperatureC)}</strong></span>)}
+            {!sensor.reading && (<span>Not reading right now</span>)}
           </div>
-
         </div>
       </div>
-    </div>)
+    )
   }
 }

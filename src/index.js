@@ -3,6 +3,14 @@ import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
 import { BrowserRouter } from 'react-router-dom'
 
+import '@fontsource/barlow/400.css'
+import '@fontsource/barlow/500.css'
+import '@fontsource/barlow/600.css'
+import '@fontsource/barlow-condensed/500.css'
+import '@fontsource/barlow-condensed/600.css'
+import '@fontsource/barlow-condensed/700.css'
+import './styles.css'
+
 import App from './containers/App'
 
 import configureStore from './store/configureStore'
@@ -10,11 +18,10 @@ import configureStore from './store/configureStore'
 const store = configureStore()
 
 const root = createRoot(document.getElementById('root'))
-root.render(<div>
+root.render(
   <Provider store={store}>
     <BrowserRouter>
-      <App/>
+      <App />
     </BrowserRouter>
   </Provider>
-
-</div>)
+)

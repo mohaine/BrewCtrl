@@ -48,7 +48,7 @@ export default class Step extends Component {
     return (<div>
       {step && (
         <div>
-          {this.state.editTime && (<QuickPick close={() => { this.setState({ editTime: false }) }}
+          {this.state.editTime && (<QuickPick title={step.name + " time, minutes"} close={() => { this.setState({ editTime: false }) }}
             apply={(value) => { this.updateTime(value) }}
             quickPickValues={[
               createEntry(15),
@@ -67,35 +67,30 @@ export default class Step extends Component {
             value={step.time}
             formatValue={(t) => formatTimeMinutes(t)}
           ></QuickPick>)}
-          
 
-          <br />
-
-          <div className="container-fluid">
-            <div className="row">
-              {step.tanks.map(tank => (<div key={tank.id} className="col-sm-4 col-md-4 col-lg-3"><Tank step={step} tank={tank} requestUpdateStep={requestUpdateStep} /></div>))}
-            </div>
+          <div className="brew-grid">
+            {step.tanks.map(tank => (<Tank key={tank.id} step={step} tank={tank} requestUpdateStep={requestUpdateStep} />))}
           </div>
 
-
-          <div className="container-fluid">
-            <div className="row">
-              {step.pumps.map(pump => (<div key={pump.id} className="col-sm-3 col-md-3 col-lg-2"><Pump step={step} pump={pump} requestUpdateStep={requestUpdateStep} /></div>))}
-            </div>
+          <div className="brew-grid">
+            {step.pumps.map(pump => (<Pump key={pump.id} step={step} pump={pump} requestUpdateStep={requestUpdateStep} />))}
           </div>
 
-
-          <div>
-            <strong>Time on Step:</strong> <span className="clickable" style={{ padding: "0px 2em 0px 0px" }} onClick={() => this.setState({ editTime: true })} >{formatTime(step.time)}</span>
-            {step.time > 0 && (<div>
-              <input id={waitForId} type="checkbox" checked={waitForTargetTemp} onChange={(e) => this.updateWaitForTargetTemp(e.target.checked)} /> &nbsp;
-              <label htmlFor={waitForId}> Wait for tempature to execed target before starting timer? </label> 
-            </div>)}
+          <div className="step-timer">
+            <div className="step-timer__time">
+              Step time
+              <button type="button" className="value-btn" onClick={() => this.setState({ editTime: true })}>{step.time > 0 ? formatTime(step.time) : "No limit"}</button>
+            </div>
+            {step.time > 0 && (
+              <label className="check" htmlFor={waitForId}>
+                <input id={waitForId} type="checkbox" checked={waitForTargetTemp} onChange={(e) => this.updateWaitForTargetTemp(e.target.checked)} />
+                Start the timer once the target temperature is reached
+              </label>
+            )}
           </div>
 
         </div>
       )}
-      <br />
     </div>)
   }
 }

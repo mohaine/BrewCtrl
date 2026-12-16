@@ -59,22 +59,22 @@ export default class PumpEdit extends Component {
     gpios.push(control.io)
     gpios.sort((a, b) => a - b)
 
-    return (<div >
-      <div className="card">
-        <div className="card-body">
-          <h5 className="card-title">
-            <ContentEditable onChange={(e) => this.updateName(e.target.value)} html={control.name} />
-            <strong className="hoverable" onClick={() => this.remove()} style={{ float: "right", padding: "0px 4px 0px 4px", marginLeft: "20px" }}> &#215; </strong>
-          </h5>
-          <div>
-            Pump control is  <select onChange={(e) => this.updateGpio(e.target.value)} value={control.io}>
+    return (
+      <div className="row">
+        <div className="row__head">
+          <ContentEditable label="Pump name" placeholder="Name this pump" onChange={(e) => this.updateName(e.target.value)} html={control.name} />
+          <button type="button" className="icon-btn" aria-label={"Remove pump " + control.name} title="Remove this pump" onClick={() => this.remove()}>&#215;</button>
+        </div>
+        <div className="row__fields">
+          <label className="field">
+            Control pin
+            <select className="select" onChange={(e) => this.updateGpio(e.target.value)} value={control.io}>
               <option value=""></option>
               {gpios.map(io => (<option key={io} value={io}>GPIO {io}</option>))}
             </select>
-          </div>
-
+          </label>
         </div>
       </div>
-    </div>)
+    )
   }
 }

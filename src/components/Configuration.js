@@ -4,6 +4,8 @@ import Sensors from '../components/Sensors'
 import Pumps from '../components/Pumps'
 import Tanks from '../components/Tanks'
 import ConfigTopEdit from '../components/ConfigTopEdit'
+import RouteLink from '../containers/RouteLink'
+import { buildUrl } from '../actions'
 
 export default class Configuration extends Component {
   constructor(props) {
@@ -33,12 +35,12 @@ export default class Configuration extends Component {
     this.setState({ info: undefined, alert: undefined });
 
     if (!files) {
-      this.setState({ alert: "Please select a file." });
+      this.setState({ alert: "Choose a configuration file first." });
       return;
     }
 
     if (files.length > 1) {
-      this.setState({ alert: "Please select a single file." });
+      this.setState({ alert: "Choose just one configuration file." });
       return;
     }
 
@@ -46,7 +48,7 @@ export default class Configuration extends Component {
     reader.onloadend = (evt) => {
       if (evt.target.readyState === FileReader.DONE) {
         requestUpdateConfiguration(JSON.parse(evt.target.result), () => {
-          this.setState({ info: "Import Complete" });
+          this.setState({ info: "Configuration restored." });
           this.files = undefined;
           fileInput.form.reset();
         })
@@ -58,39 +60,35 @@ export default class Configuration extends Component {
   render() {
     let { brewery, configuration, requestConfigurationStatus, requestUpdateConfiguration } = this.props
 
-    return (<div>
+    return (<main className="page page--narrow">
+      <h1 className="page__title">Configuration</h1>
 
-      {this.state.alert && (<div className="alert alert-danger" role="alert">{this.state.alert}</div>)}
-      {this.state.info && (<div className="alert alert-info" role="alert">{this.state.info}</div>)}
+      {!configuration && (<p className="loading">{requestConfigurationStatus && requestConfigurationStatus.active ? "Loading the configuration" : "Waiting for the controller"}</p>)}
+      {configuration && (<ConfigTopEdit configuration={configuration} requestUpdateConfiguration={requestUpdateConfiguration} />)}
+      {configuration && brewery && <Sensors sensors={brewery.sensors} configuration={configuration} requestUpdateConfiguration={requestUpdateConfiguration} />}
+      {configuration && <Pumps pumps={configuration.brewLayout.pumps} configuration={configuration} requestUpdateConfiguration={requestUpdateConfiguration} />}
+      {configuration && <Tanks tanks={configuration.brewLayout.tanks} configuration={configuration} requestUpdateConfiguration={requestUpdateConfiguration} />}
 
-      {!configuration && requestConfigurationStatus && requestConfigurationStatus.active && (<div>Loading configuration</div>)}
-      { configuration && (<ConfigTopEdit configuration={configuration} requestUpdateConfiguration={requestUpdateConfiguration} />)}
-      { configuration && brewery && <Sensors sensors={brewery.sensors} configuration={configuration} requestUpdateConfiguration={requestUpdateConfiguration} />}
-      { configuration && <Pumps pumps={configuration.brewLayout.pumps} configuration={configuration} requestUpdateConfiguration={requestUpdateConfiguration} />}
-      { configuration && <Tanks tanks={configuration.brewLayout.tanks} configuration={configuration} requestUpdateConfiguration={requestUpdateConfiguration} />}
-
-
-      <hr />
-      <div className="row">
-        <div className="col-6 container">
-          <div className="panel panel-default config-upload">
-            <div className="panel-title">
-              <label forhtml="configurationToUpload">Select a Configuration File to Upload</label><br />
-            </div>
-            <div className="panel-body">
-              <form id="config-upload-form" method="post" action="/cmd/configuration">
-                <input type="file" name="configuration" id="configurationToUpload" onChange={(e) => this.onChangeFile(e.target)} />
-                <button className="btn btn-default " type="button" onClick={(e) => this.upload(e.target.form)} >Upload</button>
-              </form>
-            </div>
+      <section className="section">
+        <div className="section__head">
+          <h2>Back up and restore</h2>
+        </div>
+        <p className="section__hint">Restoring replaces every setting on this screen, and your step lists, with the ones in the file.</p>
+        <form className="backup" id="config-upload-form" method="post" action="/cmd/configuration">
+          <a className="btn" href={buildUrl("/cmd/configuration")} download="BrewControllerConfig.json">Download configuration</a>
+          <div className="backup__upload">
+            <label className="field" htmlFor="configurationToUpload">
+              Configuration file to restore
+              <input type="file" name="configuration" id="configurationToUpload" onChange={(e) => this.onChangeFile(e.target)} />
+            </label>
+            <button className="btn" type="button" onClick={(e) => this.upload(e.target.form)}>Restore from file</button>
           </div>
-        </div>
-        <div className="col-6">
-          <a href="/cmd/configuration" download="BrewControllerConfig.json">Download Current Configuration</a>
-        </div>
-      </div>
+        </form>
+        {this.state.alert && (<div className="notice notice--error" role="alert">{this.state.alert}</div>)}
+        {this.state.info && (<div className="notice" role="status">{this.state.info}</div>)}
+      </section>
 
-
-    </div>)
+      <p className="page__foot"><RouteLink route="about">About this build</RouteLink></p>
+    </main>)
   }
 }

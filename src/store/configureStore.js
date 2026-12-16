@@ -21,5 +21,9 @@ export default function configureStore(initialState) {
     compose(middle)
   )
 
+  // The server reducer re-requests status or configuration when their versions
+  // disagree, which needs a dispatch that can run thunks.
+  store.dispatch({ type: 'DISPATCH', dispatch: store.dispatch })
+
   return store
 }

@@ -65,23 +65,24 @@ export default class StepsList extends Component {
   render() {
 
     let { stepLists } = this.props
-    return (<div className="container-fluid">
+    return (<main className="page page--narrow">
+      <h1 className="page__title">Step lists</h1>
 
-      <h2>Step Lists</h2>
-
-      {stepLists && (stepLists.map(stepList => (
-        <div className="row" key={stepList.id}  >
-          <div className="col-sm-6">
-            <ContentEditable onChange={(e) => this.updateName(stepList, e.target.value)} html={stepList.name} />
-          </div>
-          <div className="col-sm-6">
-            <div className="btn-grouip">
-              <button type="button" className="btn btn-default" onClick={() => this.loadList(stepList)}>Load</button>
-              <button type="button" className="btn btn-default" onClick={() => this.deleteList(stepList)}>Delete</button>
+      <div className="rows">
+        {stepLists && (stepLists.map(stepList => (
+          <div className="row" key={stepList.id}>
+            <div className="row__head">
+              <ContentEditable label="Step list name" placeholder="Name this list" onChange={(e) => this.updateName(stepList, e.target.value)} html={stepList.name} />
+              <div className="row__actions">
+                <button type="button" className="btn btn--primary" onClick={() => this.loadList(stepList)}>Load</button>
+                <button type="button" className="btn btn--danger" onClick={() => this.deleteList(stepList)}>Delete</button>
+              </div>
             </div>
+            <p className="row__summary">{(stepList.steps || []).map(s => s.name).join(", ")}</p>
           </div>
-        </div>
-      )))}
-    </div>)
+        )))}
+        {(!stepLists || stepLists.length === 0) && (<p className="empty">No saved step lists. Set up your steps on the Brew screen, then choose Save as list.</p>)}
+      </div>
+    </main>)
   }
 }

@@ -10,7 +10,7 @@ export default class Header extends Component {
   }
   componentDidMount() {
     this.statusCheckInterval = setInterval(() => {
-      let last = this.props.lastStatusDate;      
+      let last = this.props.lastStatusDate;
       if (this.props.lastStatusDate) {
         let now = new Date()
         let commLost = now.getTime() - last.getTime() > 5000
@@ -26,26 +26,27 @@ export default class Header extends Component {
     }
   }
   render() {
-    let commsGood = this.props.webSocketActive || !this.state.commLost 
-    return (<div className="container-fluid" style={{ paddingTop: "15px" }}>
-      <div style={{ float: "right" }}>
-        { this.props.webSocketActive  && (<span> &#x0226B; </span>)}
-        <RouteLink route="brew">Brew</RouteLink> &nbsp;
-            <RouteLink route="configuration">Configuration</RouteLink> &nbsp;
-            <RouteLink route="steplists">Step Lists</RouteLink>
-      </div>
+    let { webSocketActive } = this.props
+    let commsGood = webSocketActive || !this.state.commLost
+    return (<header className="topbar">
+      <RouteLink route="brew" className="brand">BrewCtrl</RouteLink>
       <Mode />
+      <nav className="nav" aria-label="Screens">
+        <RouteLink route="brew" className="nav__link">Brew</RouteLink>
+        <RouteLink route="steplists" className="nav__link">Step lists</RouteLink>
+        <RouteLink route="configuration" className="nav__link">Configuration</RouteLink>
+      </nav>
+      <div className={"link" + (webSocketActive ? " link--live" : "")} title={webSocketActive ? "Readings arrive as they change" : "Readings are refreshed twice a second"}>
+        <span className="link__lamp"></span>
+        {webSocketActive ? "Live" : "Polling"}
+      </div>
 
-      
-
-      {!commsGood && (<div>
-        <div style={{ zIndex: 20, position: "absolute", top: 0, left: 0, height: "100%", width: "100%", background: "#fff", opacity: 0.75 }}>
-        </div>
-        <div style={{ zIndex: 21, position: "absolute", top: 20, left: 20, background: "#fff", opacity: 1 }}>
-          <span className="alert alert-danger"> <strong>Server communiciation lost. Please check network or server status. Retrying...</strong> </span>
+      {!commsGood && (<div className="comm-lost" role="alert">
+        <div className="comm-lost__box">
+          <h2>Connection to the controller lost</h2>
+          <p>Check the network and that the controller is powered. Retrying now.</p>
         </div>
       </div>)}
-
-    </div>)
+    </header>)
   }
 }

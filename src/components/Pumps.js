@@ -18,16 +18,16 @@ export default class Pumps extends Component {
   render() {
     let { pumps, configuration, requestUpdateConfiguration } = this.props
     return (
-      <div className="container-fluid">
-        <div className="panel">
-          <div className="panel-heading">
-            <h2>Pumps <button className="btn btn-default" onClick={() => this.addPump()}>Add</button></h2>
-          </div>
-          <div className="panel-body">
-            {pumps && pumps.map(pump => (<PumpEdit key={pump.id} control={pump} configuration={configuration} requestUpdateConfiguration={requestUpdateConfiguration} />))}
-          </div>
+      <section className="section">
+        <div className="section__head">
+          <h2>Pumps</h2>
+          <button type="button" className="btn" onClick={() => this.addPump()}>Add a pump</button>
         </div>
-      </div>
+        <div className="rows">
+          {pumps && pumps.map(pump => (<PumpEdit key={pump.id} control={pump} configuration={configuration} requestUpdateConfiguration={requestUpdateConfiguration} />))}
+          {(!pumps || pumps.length === 0) && (<p className="empty">No pumps yet.</p>)}
+        </div>
+      </section>
     )
   }
 }

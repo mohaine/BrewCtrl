@@ -1,5 +1,6 @@
 import React, { Component } from 'react'
 
+// A name that is edited in place.
 export default class ContentEditable extends Component {
   constructor(props) {
     super(props);
@@ -11,16 +12,18 @@ export default class ContentEditable extends Component {
 
   render() {
     let text = this.state.html
-    let placeholder = this.props.placeholder
+    let { placeholder, label, fitContent } = this.props
     if (placeholder === undefined) {
-      placeholder = "Click to enter"
+      placeholder = "Enter a name"
     }
 
-    return <input style={{ display: "inline-block", "border": "none" }}
+    return <input className="name-input" type="text"
+      aria-label={label || placeholder}
+      size={fitContent ? Math.max(4, (text || placeholder).length + 1) : undefined}
       onInput={(e) => this.emitChange(e)}
       onBlur={(e) => this.emitChange(e)}
       onChange={(e) => { }}
-      value={text} placeholder={placeholder}
+      value={text || ""} placeholder={placeholder}
     />;
   }
 

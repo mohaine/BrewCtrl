@@ -18,16 +18,16 @@ export default class Tanks extends Component {
   render() {
     let { tanks, configuration, requestUpdateConfiguration } = this.props
     return (
-      <div className="container-fluid">
-        <div className="panel">
-          <div className="panel-heading">
-            <h2>Tanks <button className="btn btn-default" onClick={() => this.addTank()}>Add</button></h2>
-          </div>
-          <div className="panel-body">
-            {tanks && tanks.map(tank => (<div key={tank.id}><TankEdit tank={tank} configuration={configuration} requestUpdateConfiguration={requestUpdateConfiguration} /></div>))}
-          </div>
+      <section className="section">
+        <div className="section__head">
+          <h2>Tanks</h2>
+          <button type="button" className="btn" onClick={() => this.addTank()}>Add a tank</button>
         </div>
-      </div>
+        <div className="rows">
+          {tanks && tanks.map(tank => (<TankEdit key={tank.id} tank={tank} configuration={configuration} requestUpdateConfiguration={requestUpdateConfiguration} />))}
+          {(!tanks || tanks.length === 0) && (<p className="empty">No tanks yet.</p>)}
+        </div>
+      </section>
     )
   }
 }

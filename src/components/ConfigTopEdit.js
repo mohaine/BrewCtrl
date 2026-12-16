@@ -48,23 +48,12 @@ export default class ConfigTopEdit extends Component {
     let { maxAmps } = this.state
 
     return (
-      <div className="container-fluid">
-        <div className="panel">
-          <div className="panel-heading">
-            <h2>Configuration</h2>
-          </div>
-          <div className="panel-body">
-            <div className="row">
-              <div className="col-sm-2">
-                Max System Amps:
-          </div>
-              <div className="col-sm-1">
-                <input type="number" value={maxAmps} onChange={(e) => this.updateMaxAmps(e.target.value)} style={{ width: "3em" }} />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <section className="section">
+        <label className="field">
+          Most amps the system may draw at once
+          <input className="input input--number" type="number" value={maxAmps} onChange={(e) => this.updateMaxAmps(e.target.value)} />
+        </label>
+      </section>
     )
   }
 }

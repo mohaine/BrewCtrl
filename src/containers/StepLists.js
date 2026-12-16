@@ -1,4 +1,6 @@
+import React from 'react'
 import { connect } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
 import { requestUpdateConfiguration } from '../actions/configuration.js'
 import { updateStepList } from '../actions/status.js'
 
@@ -13,10 +15,12 @@ const mapStateToProps = (state) => {
   }
 }
 
-const mapDispatchToProps = (dispatch) => {
+const mapDispatchToProps = (dispatch, ownProps) => {
   return {
+    // Loading a list replaces the running steps, so show them on the Brew screen.
     requestUpdateStepList: (steps) => {
       dispatch(updateStepList(steps));
+      ownProps.navigate('/brewctrl/brew')
     },
     requestUpdateConfiguration: (cfg) => {
       dispatch(requestUpdateConfiguration(cfg));
@@ -24,7 +28,12 @@ const mapDispatchToProps = (dispatch) => {
   }
 }
 
-export default connect(
+const ConnectedStepLists = connect(
   mapStateToProps,
   mapDispatchToProps
 )(Component)
+
+export default function StepListsContainer() {
+  const navigate = useNavigate()
+  return <ConnectedStepLists navigate={navigate} />
+}

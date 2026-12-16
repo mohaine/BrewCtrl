@@ -1,5 +1,4 @@
 import React, { Component } from 'react'
-import Footer from './Footer'
 import Header from '../containers/Header'
 import Default from '../components/Default'
 import Configuration from '../containers/Configuration'
@@ -18,17 +17,15 @@ export default class App extends Component {
       route("")
     }
 
-    return (<div><Header />
-      <div className="container-fluid">
-        <Routes>
-          <Route path="/brewctrl/about" element={<About />} />
-          <Route path="/brewctrl/configuration" element={<Configuration />} />
-          <Route path="/brewctrl/brew" element={<Brewery />} />
-          <Route path="/brewctrl/steplists" element={<StepLists />} />
-          <Route path="*" element={<Default />} />
-        </Routes>
-
-      </div>
-      <Footer /></div>)
+    return (<div>
+      <Header />
+      <Routes>
+        <Route path="/brewctrl/about" element={<About />} />
+        <Route path="/brewctrl/configuration" element={<Configuration />} />
+        <Route path="/brewctrl/brew" element={<Brewery />} />
+        <Route path="/brewctrl/steplists" element={<StepLists />} />
+        <Route path="*" element={<Default />} />
+      </Routes>
+    </div>)
   }
 }

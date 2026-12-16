@@ -1,33 +1,18 @@
-import React, { Component } from 'react'
+import React from 'react'
 
 import { convertF2C, formatTempWhole } from '../util/tempature'
 import QuickPick from '../components/QuickPick'
 
+const PRESETS_F = [120, 140, 153, 165, 205]
 
-
-export default class QuickPickTemp extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-    }
-  }
-
-  render() {
-
-    let { close, apply, value } = this.props
-
-    return (<div>
-      <QuickPick close={close}
-        apply={apply}
-        quickPickValues={[{ value: convertF2C(120), text: formatTempWhole(convertF2C(120)) },
-        { value: convertF2C(140), text: formatTempWhole(convertF2C(140)) },
-        { value: convertF2C(153), text: formatTempWhole(convertF2C(153)) },
-        { value: convertF2C(165), text: formatTempWhole(convertF2C(165)) },
-        { value: convertF2C(205), text: formatTempWhole(convertF2C(205)) }]}
-        increment={(value, up) => value + (up ? convertF2C(33) : -convertF2C(33))}
-        value={value}
-        formatValue={(temp) => formatTempWhole(temp)}
-      />
-    </div>)
-  }
+export default function QuickPickTemp({ title, close, apply, value }) {
+  return (
+    <QuickPick title={title} close={close}
+      apply={apply}
+      quickPickValues={PRESETS_F.map(f => ({ value: convertF2C(f), text: formatTempWhole(convertF2C(f)) }))}
+      increment={(value, up) => value + (up ? convertF2C(33) : -convertF2C(33))}
+      value={value}
+      formatValue={(temp) => formatTempWhole(temp)}
+    />
+  )
 }

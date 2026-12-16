@@ -67,17 +67,21 @@ export default class Tank extends Component {
     if (!heater.io) {
       heater = undefined;
     }
-    return (<div>
-      <div className="card">
-        <div className="card-body">
-          <h5 className="card-title"><ContentEditable onChange={(e) => this.updateName(e.target.value)} html={tank.name} />
-            <strong className="hoverable" onClick={() => this.remove()} style={{ float: "right", padding: "0px 4px 0px 4px", marginLeft: "20px" }}> &#215; </strong>
-          </h5>
-          {heater && <HeaterElementEdit control={heater} configuration={configuration} requestUpdateConfiguration={requestUpdateConfiguration} />}
-          {!heater && <div>Tank has no Element <button className="btn btn-default" onClick={() => this.addElement()}>Add</button></div>}
+    return (
+      <div className="row">
+        <div className="row__head">
+          <ContentEditable label="Tank name" placeholder="Name this tank" onChange={(e) => this.updateName(e.target.value)} html={tank.name} />
+          <button type="button" className="icon-btn" aria-label={"Remove tank " + tank.name} title="Remove this tank" onClick={() => this.remove()}>&#215;</button>
         </div>
+        {heater && <HeaterElementEdit control={heater} configuration={configuration} requestUpdateConfiguration={requestUpdateConfiguration} />}
+        {!heater && (
+          <div className="row__fields">
+            <span className="row__status">No heating element</span>
+            <button type="button" className="btn" onClick={() => this.addElement()}>Add an element</button>
+          </div>
+        )}
       </div>
-    </div>)
+    )
 
   }
 }

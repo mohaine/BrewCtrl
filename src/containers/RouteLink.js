@@ -1,19 +1,15 @@
-import { connect } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
+import React from 'react'
+import { Link, useLocation } from 'react-router-dom'
 
-import Link from '../components/Link'
-
-const mapDispatchToProps = (dispatch,ownProps) => {
-  return {
-    onClick: (route) => {
-      ownProps.navigate('/brewctrl/' + ownProps.route)
-    }
-  }
-}
-
-const ConnectedLink = connect(null,mapDispatchToProps)(Link)
-
-export default function RouteLink(props) {
-  const navigate = useNavigate()
-  return <ConnectedLink {...props} navigate={navigate} />
+// "brew" is also what the bare /brewctrl/ address shows.
+export default function RouteLink({ route, className, children }) {
+  const { pathname } = useLocation()
+  const to = '/brewctrl/' + route
+  const bare = pathname.replace(/\/+$/, '') === '/brewctrl'
+  const current = pathname === to || (route === 'brew' && bare)
+  return (
+    <Link to={to} className={className} aria-current={current ? 'page' : undefined}>
+      {children}
+    </Link>
+  )
 }

@@ -89,16 +89,30 @@ export default class HeaterElementEdit extends Component {
     let gpios = emptyGpios(configuration)
     gpios.push(control.io)
     gpios.sort((a, b) => a - b)
-    return (<div>
-      <div className="container-fluid">
-        Element control is <select onChange={(e) => this.updateGpio(e.target.value)} value={control.io}>
-          {gpios.map(io => (<option key={io} value={io}>GPIO {io}</option>))}
-        </select>
-        <span> Amps: </span><input type="number" value={fullOnAmps} onChange={(e) => this.updateFullOnAmps(e.target.value)} style={{ width: "3em" }} />
-        <span> Max Duty: </span><input type="number" min="1" max="100" value={maxDuty} onChange={(e) => this.updateMaxDuty(e.target.value)} style={{ width: "4em" }} />
-        <span> Has Duty: </span><input type="checkbox" checked={hasDuty} onChange={(e) => this.updateHasDuty(e.target.checked)} style={{ width: "3em" }} />
-        <button className="btn btn-default" onClick={() => this.remove()}>Remove Element</button>
+    return (
+      <div className="row__fields">
+        <label className="field">
+          Element control pin
+          <select className="select" onChange={(e) => this.updateGpio(e.target.value)} value={control.io}>
+            {gpios.map(io => (<option key={io} value={io}>GPIO {io}</option>))}
+          </select>
+        </label>
+        <label className="field">
+          Amps at full power
+          <input className="input input--number" type="number" value={fullOnAmps} onChange={(e) => this.updateFullOnAmps(e.target.value)} />
+        </label>
+        <label className="field">
+          Max power, %
+          <input className="input input--number" type="number" min="1" max="100" value={maxDuty} onChange={(e) => this.updateMaxDuty(e.target.value)} />
+        </label>
+        <label className="field field--inline">
+          <input type="checkbox" checked={hasDuty} onChange={(e) => this.updateHasDuty(e.target.checked)} />
+          Variable power
+        </label>
+        <div className="row__actions">
+          <button type="button" className="btn btn--danger" onClick={() => this.remove()}>Remove element</button>
+        </div>
       </div>
-    </div>)
+    )
   }
 }

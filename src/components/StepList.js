@@ -2,6 +2,7 @@ import React, { Component } from 'react'
 
 import { createManualStep, findControlByIo, findTargetByAddress } from '../util/step'
 import ContentEditable from '../components/ContentEditable'
+import { formatTime } from '../util/date'
 
 
 export default class StepList extends Component {
@@ -54,34 +55,35 @@ export default class StepList extends Component {
   render() {
     let { steps, selectedStepId, selectStepById, requestRemoveStep } = this.props
 
-    return (<div>
-
-      <ul className="nav nav-tabs">
+    return (<div className="steps">
+      <ul className="steps__rail" aria-label="Steps">
         {steps && (steps.map(step => {
-          let activeStep = selectedStepId === step.id;
-          let stepName = step.name
+          let selected = selectedStepId === step.id;
+          let running = step.rawStep && step.rawStep.active
+          let lamp = running ? (<span className="step-tab__running" role="img" aria-label="Running now" title="Running now"></span>) : null
+          let time = step.time > 0 ? (<span className="step-tab__time">{formatTime(step.time)}</span>) : null
 
           return (
-            <li key={step.id} className="nav-item  clickable" onClick={() => { selectStepById(step.id) }} >
-
-              <span className={"nav-link" + (activeStep ? " active" : "")}>
-                <span>
-                  {activeStep && (<ContentEditable onChange={(e) => this.updateName(step, e.target.value)} html={stepName} />)}
-                  {!activeStep && (<span>{stepName}</span>)}
-                </span>
-                {requestRemoveStep && (<strong className="hoverable" onClick={() => requestRemoveStep(step.rawStep)} style={{ float: "right", padding: "0px 4px 0px 4px", marginLeft: "20px" }}> &#215; </strong>)}
-              </span>
+            <li key={step.id} className={"step-tab" + (selected ? " step-tab--selected" : "")}>
+              {selected && lamp}
+              {selected && (<ContentEditable fitContent label="Step name" placeholder="Step name" onChange={(e) => this.updateName(step, e.target.value)} html={step.name} />)}
+              {selected && time}
+              {selected && requestRemoveStep && (
+                <button type="button" className="icon-btn" aria-label={"Remove step " + step.name} title="Remove this step" onClick={() => requestRemoveStep(step.rawStep)}>&#215;</button>
+              )}
+              {!selected && (
+                <button type="button" className="step-tab__select" onClick={() => { selectStepById(step.id) }}>
+                  {lamp}{step.name}{time}
+                </button>
+              )}
             </li>
           )
         }))}
-
-        <li className="nav-item clickable">
-          <span className="nav-link" onClick={() => this.addStep()}><strong>  &#43; </strong></span>
-        </li>
-        <li className="nav-item clickable" style={{ float: "right", position: "relative" }}>
-          <button type="button" className="btn btn-default" onClick={() => this.saveAsList()}>Save As List</button>
+        <li className="step-tab">
+          <button type="button" className="btn steps__add" aria-label="Add a step" title="Add a step" onClick={() => this.addStep()}>&#43;</button>
         </li>
       </ul>
+      <button type="button" className="btn" onClick={() => this.saveAsList()}>Save as list</button>
     </div>)
   }
 }

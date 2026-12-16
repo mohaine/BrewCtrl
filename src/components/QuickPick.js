@@ -1,5 +1,5 @@
-
 import React, { Component } from 'react'
+import { createPortal } from 'react-dom'
 
 
 export default class QuickPick extends Component {
@@ -8,6 +8,20 @@ export default class QuickPick extends Component {
     this.state = {
       value: props.value
     }
+    this.keyDown = (e) => {
+      if (e.key === 'Escape') {
+        this.close();
+      }
+    }
+  }
+
+  componentDidMount() {
+    document.addEventListener('keydown', this.keyDown);
+  }
+
+  componentWillUnmount() {
+    document.removeEventListener('keydown', this.keyDown);
+    this.cancelMouseDown();
   }
 
   close() {
@@ -41,12 +55,17 @@ export default class QuickPick extends Component {
     this.setState({ appliedValue: value });
   }
 
-  mouseDown(up) {
+  step(up) {
     let { increment } = this.props
+    this.setValue(increment(this.state.value, up));
+  }
+
+  // Holding a button repeats, slowly at first and then faster.
+  mouseDown(up) {
     let count = 0;
     let timeoutFunction = () => {
       this.cancelMouseDown();
-      this.setValue(increment(this.state.value, up));
+      this.step(up);
       count++;
       var delay = 300;
       if (count > 14) {
@@ -66,120 +85,49 @@ export default class QuickPick extends Component {
       this.mouseDownTimeout = undefined;
     }
   }
-  mouseUp() {
-    this.cancelMouseDown();
-  }
-  touchEnd() {
-    this.cancelMouseDown();
-  }
-  touchStart() {
-  }
-  render() {
-    let { quickPickValues, formatValue, children } = this.props
+
+  stepButton(up, label) {
     return (
-      <div style={{ position: "relative", display: "inline" }}>
-        <div onClick={(e) => { e.preventDefault(); this.close(); }} style={{
-          position: 'fixed',
-          width: '100%',
-          height: '100%',
-          margin: '0',
-          padding: '0',
-          top: '0',
-          left: '0',
-          opacity: '0.2',
-          backgroundColor: '#000',
-          zIndex: 1
+      <button type="button" className="picker__step" aria-label={label}
+        onPointerDown={(e) => { if (e.button === 0) this.mouseDown(up) }}
+        onPointerUp={() => this.cancelMouseDown()}
+        onPointerLeave={() => this.cancelMouseDown()}
+        onPointerCancel={() => this.cancelMouseDown()}
+        onContextMenu={(e) => e.preventDefault()}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            if (!e.repeat) this.step(up);
+          }
         }}>
-        </div>
-        <div style={{ backgroundColor: "#fff", position: "absolute", top: "0px", left: "0px", zIndex: 11, border: "1px solid black" }} >
-          <div style={{ width: '210px', position: 'relative', height: '190px', display: 'inline-block' }}>
-            <div style={{ marginRight: '75px', padding: '7px' }}>
+        {up ? "+" : "−"}
+      </button>
+    )
+  }
 
-              <button style={{
-                border: "none",
-                padding: "2px",
-                inset: "none",
-                backgroundColor: "#fff",
-                margin: "0px"
-              }}
-                onMouseDown={() => this.mouseDown(true)} onMouseUp={() => this.mouseUp()} onTouchStart={(e) => { this.touchStart(e) }} onTouchEnd={(e) => { this.touchEnd(e) }}>
-                <svg
-                  width="120"
-                  height="60"
-                  id="svg2"
-                  version="1.1" >
-                  <path
-                    style={{
-                      fill: '#000000',
-                      fillOpacity: '1',
-                      stroke: '#000000',
-                      strokeWidth: '1.34837282px',
-                      strokeLinecap: 'butt',
-                      strokeLinejoin: 'miter',
-                      strokeOpacity: '1',
-                      cursor: "pointer"
-                    }}
-                    d="M 60,0 0,60 l 120,0 z"
-                    id="upOne" />
-                </svg>
-              </button>
-              <div style={{
-                fontSize: '30px',
-                fontWeight: 'bold',
-                width: "120px",
-                textAlign: "center",
-                marginLeft: "3px"
-              }}
-              >{formatValue(this.state.value)}</div>
-              <button style={{
-                border: "none",
-                padding: "0px",
-                inset: "none",
-                backgroundColor: "#fff",
-                margin: "0px"
-              }}
-                onMouseDown={() => this.mouseDown(false)} onMouseUp={() => this.mouseUp()} onTouchStart={(e) => { this.touchStart(e) }} onTouchEnd={(e) => { this.touchEnd(e) }}>
-                <svg
-                  width="120"
-                  height="60"
-                  id="svg2"
-                  version="1.1" >
-                  <path
-                    style={{
-                      fill: '#000000',
-                      fillOpacity: '1',
-                      stroke: '#000000',
-                      strokeWidth: '1.34837282px',
-                      strokeLinecap: 'butt',
-                      strokeLinejoin: 'miter',
-                      strokeOpacity: '1',
-                      cursor: "pointer"
-                    }}
-                    d="M 0,0 120,0 l -60,60 z"
-                    id="upDown" />
-                </svg>
-              </button>
-            </div>
-            <div style={{ position: 'absolute', top: '0px', right: '0px', width: '75px' }}>
-              {quickPickValues && quickPickValues.map(quickPick => (<button type="button" onClick={() => { this.setValue(quickPick.value) }} key={quickPick.value}
-                style={{
-                  width: '75px',
-                  fontSize: '16px',
-                  fontWeight: 'bold',
-                  padding: '7px',
-                  backgroundColor: "#fff",
-                  border: "none"
-                }}
-              >{quickPick.text}</button>))}
-            </div>
+  render() {
+    let { title, quickPickValues, formatValue, children } = this.props
+    let { value } = this.state
+    return createPortal(
+      <div className="picker" onClick={(e) => { if (e.target === e.currentTarget) this.close() }}>
+        <div className="picker__panel" role="dialog" aria-modal="true" aria-label={title}>
+          {title && (<h2 className="picker__title">{title}</h2>)}
+          <div className="picker__stepper">
+            {this.stepButton(false, "Decrease")}
+            <div className="picker__value numeral" aria-live="polite">{formatValue(value)}</div>
+            {this.stepButton(true, "Increase")}
           </div>
-          <div>
-            {children}
+          <div className="picker__presets">
+            {quickPickValues && quickPickValues.map(quickPick => (
+              <button type="button" className="picker__preset" key={quickPick.value}
+                aria-pressed={quickPick.value === value}
+                onClick={() => { this.setValue(quickPick.value) }}>{quickPick.text}</button>))}
           </div>
+          {children}
+          <button type="button" className="btn btn--primary picker__done" autoFocus onClick={() => this.close()}>Done</button>
         </div>
-      </div>
-
-
+      </div>,
+      document.body
     )
   }
 }

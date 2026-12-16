@@ -22,33 +22,19 @@ export default class Brewery extends Component {
     }
     let step = brewery ? brewery.steps.find(s => s.id === selectedStepId) : undefined;
 
-    return (<div>
+    return (<main className="page">
 
-      {!brewery && requestStateStatus && requestStateStatus.active && (<div>Loading state</div>)}
+      {!brewery && (<p className="loading">{requestStateStatus && requestStateStatus.active ? "Connecting to the controller" : "Waiting for the controller"}</p>)}
       {brewery && (
         <div>
-          <div style={{ paddingTop: "3px" }}></div>
           <StepList steps={brewery.steps} selectedStepId={selectedStepId} selectStepById={selectStepById} requestUpdateStep={requestUpdateStep} requestUpdateStepList={requestUpdateStepList} configuration={configuration} requestRemoveStep={requestRemoveStep} requestUpdateConfiguration={requestUpdateConfiguration} />
 
-          <div className="tab-content" id="nav-tabContent">
-            <div className="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
-              {step && (
-                <div className="row">
-                  <div key={step.id} className="col-sm-12 col-md-12 col-lg-12"><Step step={step} requestUpdateStep={requestUpdateStep} /></div>
-                </div>
-              )}
-
-            </div>
-          </div>
-
+          {step && (<Step key={step.id} step={step} requestUpdateStep={requestUpdateStep} />)}
 
           <ControlPoints steps={brewery.steps} status={status} selectedStepId={selectedStepId} configuration={configuration} requestUpdateStep={requestUpdateStep} />
         </div>
-
-
-
       )}
 
-    </div>)
+    </main>)
   }
 }
