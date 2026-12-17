@@ -32,10 +32,9 @@ export default class ControlPoints extends Component {
         <h2 className="panel__title">
           <button type="button" className="panel__toggle" aria-expanded={open} onClick={() => this.setState({ open: !open })}>
             <svg className="panel__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-              <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
-                <path d="M8.5 7.5 V11.5 M15.5 7.5 V11.5" />
-                <path d="M10 17.5 V16.5 a2 2 0 0 1 4 0 V17.5 Z" strokeLinejoin="round" />
+              <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+                <path d="M10.2 4.6 L10.6 1.9 L13.4 1.9 L13.8 4.6 L15.9 5.5 L18.1 3.9 L20.1 5.9 L18.5 8.1 L19.4 10.2 L22.1 10.6 L22.1 13.4 L19.4 13.8 L18.5 15.9 L20.1 18.1 L18.1 20.1 L15.9 18.5 L13.8 19.4 L13.4 22.1 L10.6 22.1 L10.2 19.4 L8.1 18.5 L5.9 20.1 L3.9 18.1 L5.5 15.9 L4.6 13.8 L1.9 13.4 L1.9 10.6 L4.6 10.2 L5.5 8.1 L3.9 5.9 L5.9 3.9 L8.1 5.5 Z" />
+                <circle cx="12" cy="12" r="3" />
               </g>
             </svg>
             Controls

@@ -1,0 +1,16 @@
+# Everything the image needs is copied by name in the Dockerfile; these are the
+# large or machine-specific things that should never reach the build context.
+.git
+.idea
+node_modules
+build
+web
+package
+pkg
+mock/sys/class
+brewctrl
+cfg.json
+BrewControllerConfig.json
+.env.production
+*.log
+*.bak
