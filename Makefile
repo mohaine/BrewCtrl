@@ -5,20 +5,53 @@ local:
 	go build brewctrl.go
 	yarn install
 	yarn run build
-	
+
 rpi:
 	env GOOS=linux GOARCH=arm GOARM=5 go build brewctrl.go
 	yarn install
 	yarn run build
 
 
-# Build the container image. Set PLATFORM to cross-build, for example
-#   make docker PLATFORM=linux/arm/v7
+
+IMAGE ?= brewctrl
+
+# Defaults to the date and the first 8 of the git revision, e.g. 2026-12-18-48ee6992
+ifndef VERSION
+VERSION := $(shell date +%Y-%m-%d)-$(shell git rev-parse --short=8 HEAD)
+endif
+
+
+DIST_PLATFORMS ?= linux/amd64,linux/arm64,linux/arm/v7,linux/arm/v6
+
+DOCKER_BUILD_ARGS = \
+	--build-arg VERSION_HASH=$(shell git rev-parse HEAD) \
+	--build-arg BUILD_TIME=$(shell date -Iseconds)
+
 docker:
-	docker build $(if $(PLATFORM),--platform $(PLATFORM)) \
-		--build-arg VERSION_HASH=$(shell git rev-parse HEAD) \
-		--build-arg BUILD_TIME=$(shell date -Iseconds) \
-		-t brewctrl .
+	docker build $(if $(PLATFORM),--platform $(PLATFORM)) $(DOCKER_BUILD_ARGS) -t $(IMAGE) .
+
+# Tags HEAD as VERSION. Fails on uncommitted changes or if the tag is already on another commit.
+tag:
+	@if [ -n "$$(git status --porcelain)" ]; then \
+		echo "Uncommitted changes; commit them before tagging $(VERSION)."; exit 1; \
+	fi
+	@if git rev-parse -q --verify "refs/tags/$(VERSION)" >/dev/null; then \
+		if [ "$$(git rev-parse '$(VERSION)^{commit}')" != "$$(git rev-parse HEAD)" ]; then \
+			echo "Tag $(VERSION) already exists on another commit."; exit 1; \
+		fi; \
+		echo "Tag $(VERSION) already points at this commit."; \
+	else \
+		git tag -a "$(VERSION)" -m "BrewCtrl $(VERSION)"; \
+		echo "Tagged $$(git rev-parse --short HEAD) as $(VERSION)."; \
+	fi
+
+dist: tag
+	docker buildx build --platform $(DIST_PLATFORMS) $(DOCKER_BUILD_ARGS) \
+		-t $(IMAGE):$(VERSION) -t $(IMAGE):latest \
+		$(if $(PUSH),--push,--load) .
+	@echo "Built $(IMAGE):$(VERSION) for $(DIST_PLATFORMS)"
+
+.PHONY: local rpi docker tag dist clean
 
 clean:
 	rm -rf build
