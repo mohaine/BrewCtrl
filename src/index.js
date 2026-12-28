@@ -14,8 +14,11 @@ import './styles.css'
 import App from './containers/App'
 
 import configureStore from './store/configureStore'
+import { hideCursorWhenIdle } from './util/idleCursor'
 
 const store = configureStore()
+
+hideCursorWhenIdle()
 
 const root = createRoot(document.getElementById('root'))
 root.render(

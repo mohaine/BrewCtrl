@@ -1109,6 +1109,12 @@ input[type="checkbox"] {
   font-size: 0.95rem;
 }
 
+/* The mouse has been still for a while; see util/idleCursor.js. */
+.cursor-idle,
+.cursor-idle * {
+  cursor: none !important;
+}
+
 /* ---------- Small screens ---------- */
 
 @media (max-width: 760px) {
