@@ -13,7 +13,7 @@ rpi:
 
 
 
-IMAGE ?= brewctrl
+IMAGE ?= "mohaine/brewctrl"
 
 # Defaults to the date and the first 8 of the git revision, e.g. 2026-12-18-48ee6992
 ifndef VERSION
