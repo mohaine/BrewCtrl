@@ -5,6 +5,7 @@ go 1.27
 require (
 	github.com/gorilla/websocket v1.4.2
 	github.com/libp2p/zeroconf/v2 v2.2.0
+	github.com/warthog618/go-gpiocdev v0.10.0
 )
 
 require (
