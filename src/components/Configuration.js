@@ -6,6 +6,8 @@ import Tanks from '../components/Tanks'
 import ConfigTopEdit from '../components/ConfigTopEdit'
 import RouteLink from '../containers/RouteLink'
 import { buildUrl } from '../actions'
+import ServerAddress from './ServerAddress'
+import { config } from '../config'
 
 export default class Configuration extends Component {
   constructor(props) {
@@ -88,7 +90,15 @@ export default class Configuration extends Component {
         {this.state.info && (<div className="notice" role="status">{this.state.info}</div>)}
       </section>
 
-      <p className="page__foot"><RouteLink route="about">About this build</RouteLink></p>
+      <section className="section">
+        <div className="section__head">
+          <h2>Controller connection</h2>
+        </div>
+        <p className="section__hint">This screen is talking to {config.baseUrl}. Enter another address to control a different controller from this device.</p>
+        <ServerAddress />
+      </section>
+
+      <p className="page__foot"><RouteLink route="about">About this build</RouteLink>{config.version ? " · " + config.version : ""}</p>
     </main>)
   }
 }

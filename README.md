@@ -50,6 +50,25 @@ The configuration is kept in `/data`, so mount a volume there to keep it between
 
     docker run -d --restart unless-stopped --privileged -p 80:80 -v brewctrl-data:/data brewctrl
 
+Clients cannot discover a controller behind Docker's port mapping, because the advertisement does not leave the
+container's network. Use `--network host` in place of `-p 80:80` if you want discovery.
+
+# Finding and choosing a controller
+
+The server advertises itself on the local network over mDNS (Bonjour/Avahi) as a `_brewctrl._tcp` service named
+`BrewCtrl on <hostname>`, so a client can list controllers without knowing their addresses.
+
+    --mdns-name "Garage brewery"    advertise under another name
+    --mdns=false                    do not advertise
+
+To check it from another machine:
+
+    dns-sd -B _brewctrl._tcp        (macOS)
+    avahi-browse -r _brewctrl._tcp  (Linux)
+
+The web UI talks to the server it was loaded from. To point it at another controller, enter the address under
+Configuration > Controller connection. The choice is kept in that browser until you choose "Use the default".
+
 # To view GPIO states in mock mode  
 
     python pinwatch.py 

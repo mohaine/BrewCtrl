@@ -13,6 +13,8 @@ import (
 	"github.com/mohaine/brewctrl/onewire"
 )
 
+// A client that is not served by this controller (a phone app, or a UI pointed
+// at another controller) is on a different origin, so every response allows it.
 func enableCors(w *http.ResponseWriter) {
 	(*w).Header().Set("Access-Control-Allow-Origin", "*")
 }
@@ -106,9 +108,7 @@ func StartServer(mock bool, port uint) {
 			log.Println("error:", err)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		if mock {
-			enableCors(&w)
-		}
+		enableCors(&w)
 		w.Write(j)
 	})
 	http.HandleFunc("/cmd/configuration", func(w http.ResponseWriter, r *http.Request) {
@@ -135,9 +135,7 @@ func StartServer(mock bool, port uint) {
 			log.Println("error:", err)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		if mock {
-			enableCors(&w)
-		}
+		enableCors(&w)
 		var out bytes.Buffer
 		json.Indent(&out, j, "", "  ")
 

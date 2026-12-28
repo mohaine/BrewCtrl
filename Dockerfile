@@ -22,9 +22,12 @@ COPY public ./public
 COPY src ./src
 
 # `npm run build` reads these from git, which is not available in the image.
+# VERSION is the tag the build was made from; the UI shows it on its About page.
+ARG VERSION=untagged
 ARG VERSION_HASH=unknown
 ARG BUILD_TIME=
-RUN REACT_APP_VERSION_HASH="$VERSION_HASH" \
+RUN REACT_APP_VERSION="$VERSION" \
+    REACT_APP_VERSION_HASH="$VERSION_HASH" \
     REACT_APP_BUILD_TIME="${BUILD_TIME:-$(date -Iseconds)}" \
     BUILD_PATH=/out/web \
     npx react-scripts build

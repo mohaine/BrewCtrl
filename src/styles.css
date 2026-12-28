@@ -1061,6 +1061,25 @@ input[type="checkbox"] {
   gap: 12px;
 }
 
+.server-address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.server-address .field {
+  flex: 1 1 16rem;
+}
+
+.server-address .notice {
+  flex-basis: 100%;
+}
+
+.comm-lost__box .server-address {
+  margin-top: 14px;
+}
+
 .backup input[type="file"] {
   max-width: 100%;
   min-height: 44px;

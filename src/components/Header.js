@@ -2,6 +2,8 @@ import React, { Component } from 'react'
 
 import Mode from '../containers/Mode'
 import RouteLink from '../containers/RouteLink'
+import ServerAddress from './ServerAddress'
+import { config } from '../config'
 
 export default class Header extends Component {
   constructor(props, context) {
@@ -44,7 +46,8 @@ export default class Header extends Component {
       {!commsGood && (<div className="comm-lost" role="alert">
         <div className="comm-lost__box">
           <h2>Connection to the controller lost</h2>
-          <p>Check the network and that the controller is powered. Retrying now.</p>
+          <p>Check the network and that the controller is powered. Retrying {config.baseUrl} now.</p>
+          <ServerAddress />
         </div>
       </div>)}
     </header>)

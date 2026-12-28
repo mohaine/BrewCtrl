@@ -27,8 +27,13 @@ DOCKER_BUILD_ARGS = \
 	--build-arg VERSION_HASH=$(shell git rev-parse HEAD) \
 	--build-arg BUILD_TIME=$(shell date -Iseconds)
 
+# The version shown in the UI. `make dist` builds the tag it just made; any other
+# build is described from the nearest tag, e.g. 3.0-4-gf24ab64-dirty.
+UI_VERSION ?= $(shell git describe --tags --always --dirty)
+
 docker:
-	docker build $(if $(PLATFORM),--platform $(PLATFORM)) $(DOCKER_BUILD_ARGS) -t $(IMAGE) .
+	docker build $(if $(PLATFORM),--platform $(PLATFORM)) $(DOCKER_BUILD_ARGS) \
+		--build-arg VERSION=$(UI_VERSION) -t $(IMAGE) .
 
 # Tags HEAD as VERSION. Fails on uncommitted changes or if the tag is already on another commit.
 tag:
@@ -47,6 +52,7 @@ tag:
 
 dist: tag
 	docker buildx build --platform $(DIST_PLATFORMS) $(DOCKER_BUILD_ARGS) \
+		--build-arg VERSION=$(VERSION) \
 		-t $(IMAGE):$(VERSION) -t $(IMAGE):latest \
 		$(if $(PUSH),--push,--load) .
 	@echo "Built $(IMAGE):$(VERSION) for $(DIST_PLATFORMS)"
